@@ -229,6 +229,21 @@ function closed(){
 	require_once INCLUDE_PATH."lib/common.php";
 	$type = $_REQUEST['type'];
 	$objBid = new Bid();
+	// Weekly auction filter (dropdown). 0 = all weekly auctions.
+	$week_id = isset($_REQUEST['week_id']) ? (int)$_REQUEST['week_id'] : 0;
+	$weekOptions = [];
+	$sql_weeks = "SELECT w.auction_week_id, w.auction_week_title, w.auction_week_end_date
+				  FROM tbl_auction_week w
+				  WHERE w.is_stills = '0' AND w.auction_week_end_date < now()
+				    AND EXISTS (SELECT 1 FROM tbl_auction a JOIN tbl_bid_archive b ON b.bid_fk_auction_id = a.auction_id
+				                WHERE a.fk_auction_week_id = w.auction_week_id
+				                  AND b.bid_fk_user_id = '".(int)$_SESSION['sessUserID']."')
+				  ORDER BY w.auction_week_end_date DESC";
+	if($rs_weeks = mysqli_query($GLOBALS['db_connect'], $sql_weeks)){
+		while($row_week = mysqli_fetch_assoc($rs_weeks)){
+			$weekOptions[] = $row_week;
+		}
+	}
 	################ 
 	
 	if($type=='losing'){
@@ -237,6 +252,7 @@ function closed(){
 	 						a.auction_actual_end_datetime < now() AND a.auction_is_approved = '1'
 	 						AND b.bid_fk_auction_id=a.auction_id
 	 						AND b.bid_fk_user_id='".$_SESSION['sessUserID']."'
+	 						".($week_id > 0 ? "AND a.fk_auction_week_id = ".$week_id : "")."
 	 						AND b.bid_amount=(SELECT max(tb.bid_amount) as bid_amount from tbl_bid_archive tb where tb.bid_fk_user_id='".$_SESSION['sessUserID']."' AND tb.bid_fk_auction_id=b.bid_fk_auction_id  GROUP BY tb.bid_fk_auction_id)";			  
 		
 		$sql_highest_res=mysqli_query($GLOBALS['db_connect'],$sql_highest);
@@ -325,8 +341,8 @@ function closed(){
 	}
 	################
 	else{
-		$total = $objBid->countBidsArchive($_SESSION['sessUserID'],$type,'closed');
-		$dataBid = $objBid->fetchBidDetailsArchive($_SESSION['sessUserID'],$type,'closed');
+		$total = $objBid->countBidsArchive($_SESSION['sessUserID'],$type,'closed',$week_id);
+		$dataBid = $objBid->fetchBidDetailsArchive($_SESSION['sessUserID'],$type,'closed',$week_id);
 		if (!$dataBid) $dataBid = [];
         for($i=0;$i<count($dataBid);$i++){
             if ($dataBid[$i]['is_cloud']==1){
@@ -350,6 +366,9 @@ function closed(){
 	
 	
 	$smarty->assign('bidDetails', $dataBid);
+	$smarty->assign('weekOptions', $weekOptions);
+	$smarty->assign('selectedWeekId', $week_id);
+	$smarty->assign('closedType', $type == 'losing' ? 'losing' : 'winning');
 	$smarty->assign('displayCounterTXT', displayCounter($total, $GLOBALS['offset'], $GLOBALS['toshow'], "headertext", $message="", $start=5, $end=100, $step=5, $use=1));			
 	$smarty->assign('pageCounterTXT', pageCounter($total, $GLOBALS['offset'], $GLOBALS['toshow'], "headertext", $groupby=10, $showcounter=1, $linkStyle='view_link', $redText='headertext'));
 	$smarty->display('my_bids_closed.tpl');

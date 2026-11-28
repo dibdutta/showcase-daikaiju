@@ -72,6 +72,21 @@ function toggleDiv(id,flagit) {
                         
                         <div class="display-listing-main">
                         	<div>
+                            {if $weekOptions}
+                            <form method="get" action="{$actualPath}/my_bid" style="margin:0 0 12px 0;">
+                                <input type="hidden" name="mode" value="closed" />
+                                <input type="hidden" name="type" value="{$closedType}" />
+                                {if $smarty.request.toshow}<input type="hidden" name="toshow" value="{$smarty.request.toshow|escape:'html'}" />{/if}
+                                <label for="week_id" class="text bold">Weekly auction:</label>
+                                <select name="week_id" id="week_id" class="look" onchange="this.form.submit()">
+                                    <option value="0"{if !$selectedWeekId} selected="selected"{/if}>All weekly auctions</option>
+                                    {foreach from=$weekOptions item=wk}
+                                    <option value="{$wk.auction_week_id}"{if $selectedWeekId == $wk.auction_week_id} selected="selected"{/if}>{$wk.auction_week_title|escape:'html'} (ended {$wk.auction_week_end_date|date_format:"%b %e, %Y"})</option>
+                                    {/foreach}
+                                </select>
+                                <noscript><input type="submit" value="Show" /></noscript>
+                            </form>
+                            {/if}
                             <div class="top-display-panel2">
                                 <div class="left-area">
                                     <div class="results-area" style="width:200px;"><span>{$displayCounterTXT}</span></div>

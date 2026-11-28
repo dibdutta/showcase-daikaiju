@@ -167,10 +167,14 @@ class Bid extends DBCommon{
 	 * @param $user_id=>This paramter defines the user id,means whoose bid details to be fetched. 
 	 * @param $type=>This parameter defines the type of bids(winning or loosing).
 	 */
-	function countBidsArchive($user_id = '', $type = '',$status=''){
+	// $week_id > 0 limits the result to one weekly auction (My Closed Items filter).
+	function countBidsArchive($user_id = '', $type = '',$status='', $week_id = 0){
 		$sql = "SELECT COUNT(DISTINCT(a.auction_id)) AS counter,max(b.bid_amount)
 				FROM ".TBL_AUCTION." a,tbl_bid_archive b
 				WHERE b.bid_fk_auction_id = a.auction_id ";
+		if((int)$week_id > 0){
+			$sql .= " AND a.fk_auction_week_id = ".(int)$week_id." ";
+		}
 		if($status=='active'){
 			$sql .= " AND a.auction_is_sold ='0' AND a.auction_is_approved = '1'
 					  AND a.auction_actual_end_datetime >= now()
@@ -271,7 +275,7 @@ class Bid extends DBCommon{
 	 * @param $user_id=>This paramter defines the user id,means whoose bid details to be fetched. 
 	 * @param $type=>This parameter defines the type of bids(winning or loosing).
 	 */
-	function fetchBidDetailsArchive($user_id = '', $type = '',$status=''){
+	function fetchBidDetailsArchive($user_id = '', $type = '',$status='', $week_id = 0){
 		$sql = "SELECT tpb.amount proxy_amnt,a.auction_id, a.fk_poster_id, a.fk_auction_type_id, a.auction_asked_price, a.auction_actual_start_datetime,
 				a.auction_actual_end_datetime, a.auction_is_approved, a.auction_is_sold, 
 				 p.poster_id,p.poster_title, p.poster_sku, p.poster_desc, pi.poster_thumb,pi.is_cloud
@@ -282,6 +286,9 @@ class Bid extends DBCommon{
 				AND pi.fk_poster_id = p.poster_id and pi.is_default = '1'
 				
 				";
+		if((int)$week_id > 0){
+			$sql .= " AND a.fk_auction_week_id = ".(int)$week_id." ";
+		}
 		if($status=='active'){
 			$sql .= " AND a.auction_is_sold ='0' AND a.auction_is_approved = '1'
 					  AND a.auction_actual_end_datetime >= now()
