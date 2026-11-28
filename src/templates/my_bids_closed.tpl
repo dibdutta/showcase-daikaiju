@@ -78,7 +78,7 @@ function toggleDiv(id,flagit) {
                                 <input type="hidden" name="type" value="{$closedType}" />
                                 {if $smarty.request.toshow}<input type="hidden" name="toshow" value="{$smarty.request.toshow|escape:'html'}" />{/if}
                                 <div class="kl-cf__field">
-                                    <label for="week_id" class="kl-cf__label">Show {if $closedType == 'losing'}lots I lost{else}lots I won{/if} in</label>
+                                    <label for="week_id" class="kl-cf__label">Show {if $closedType == 'losing'}items I lost{else}items I won{/if} in</label>
                                     <div class="kl-cf__select">
                                         <select name="week_id" id="week_id" onchange="this.form.submit()">
                                             <option value="0"{if !$selectedWeekId} selected="selected"{/if}>All weekly auctions</option>
