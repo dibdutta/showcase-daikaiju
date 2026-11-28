@@ -73,26 +73,36 @@ function toggleDiv(id,flagit) {
                         <div class="display-listing-main">
                         	<div>
                             {if $weekOptions}
-                            <form method="get" action="{$actualPath}/my_bid" style="margin:0 0 12px 0;">
+                            <form method="get" action="{$actualPath}/my_bid" class="kl-cf" role="search" aria-label="Filter closed items by auction">
                                 <input type="hidden" name="mode" value="closed" />
                                 <input type="hidden" name="type" value="{$closedType}" />
                                 {if $smarty.request.toshow}<input type="hidden" name="toshow" value="{$smarty.request.toshow|escape:'html'}" />{/if}
-                                <label for="week_id" class="text bold">Weekly auction:</label>
-                                <select name="week_id" id="week_id" class="look" onchange="this.form.submit()">
-                                    <option value="0"{if !$selectedWeekId} selected="selected"{/if}>All weekly auctions</option>
-                                    {foreach from=$weekOptions item=wk}
-                                    <option value="{$wk.auction_week_id}"{if $selectedWeekId == $wk.auction_week_id} selected="selected"{/if}>{$wk.auction_week_title|escape:'html'} (ended {$wk.auction_week_end_date|date_format:"%b %e, %Y"})</option>
-                                    {/foreach}
-                                </select>
-                                <noscript><input type="submit" value="Show" /></noscript>
+                                <div class="kl-cf__field">
+                                    <label for="week_id" class="kl-cf__label">Show {if $closedType == 'losing'}lots I lost{else}lots I won{/if} in</label>
+                                    <div class="kl-cf__select">
+                                        <select name="week_id" id="week_id" onchange="this.form.submit()">
+                                            <option value="0"{if !$selectedWeekId} selected="selected"{/if}>All weekly auctions</option>
+                                            {foreach from=$weekOptions item=wk}
+                                            <option value="{$wk.auction_week_id}"{if $selectedWeekId == $wk.auction_week_id} selected="selected"{/if}>{$wk.auction_week_title|escape:'html'} &middot; ended {$wk.auction_week_end_date|date_format:"%b %e, %Y"}</option>
+                                            {/foreach}
+                                        </select>
+                                    </div>
+                                    <noscript><button type="submit" class="kl-cf__go">Show</button></noscript>
+                                </div>
+                                <div class="kl-cf__meta" aria-live="polite">
+                                    <span class="kl-cf__count">{$total|default:0} {if $total == 1}item{else}items{/if}</span>
+                                    {if $selectedWeekId}<a class="kl-cf__clear" href="{$actualPath}/my_bid?mode=closed&amp;type={$closedType}">Show all auctions</a>{/if}
+                                </div>
                             </form>
                             {/if}
+                            {if $total > 0}
                             <div class="top-display-panel2">
                                 <div class="left-area">
                                     <div class="results-area" style="width:200px;"><span>{$displayCounterTXT}</span></div>
                                     <div class="pagination" style="width:200px;">{$pageCounterTXT}</div>                            
                             </div>                      
                             </div>
+                            {/if}
                             <div class="display-listing-main buylist pt20 pb20" id="offers">
                         	<div>
                             
@@ -217,17 +227,46 @@ function toggleDiv(id,flagit) {
 								  </td>
 								  </tr>
                                 {else}
-                                 <tr><td colspan="3" align="center" class="text bold">No records found!</td></tr>
+                                 <tr><td colspan="4">
+                                    <div class="kl-empty" role="status">
+                                        <svg class="kl-empty__icon" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" focusable="false">
+                                            <circle cx="32" cy="32" r="30" fill="#fff5f5"/>
+                                            <path d="M22 26l12-12 8 8-12 12z" fill="none" stroke="#bd1a21" stroke-width="3" stroke-linejoin="round"/>
+                                            <path d="M30 30l-12 12" stroke="#bd1a21" stroke-width="3" stroke-linecap="round"/>
+                                            <path d="M20 48h24" stroke="#bd1a21" stroke-width="3" stroke-linecap="round"/>
+                                        </svg>
+                                        <h3 class="kl-empty__title">
+                                            {if $closedType == 'losing'}No lots you were outbid on{else}No winning lots{/if}{if $selectedWeekTitle} in {$selectedWeekTitle|escape:'html'}{/if}
+                                        </h3>
+                                        <p class="kl-empty__text">
+                                            {if $selectedWeekTitle}
+                                                {if $closedType == 'losing'}You didn't lose any lots in this auction.{else}You didn't win any lots in this auction.{/if}
+                                            {else}
+                                                {if $closedType == 'losing'}Lots you bid on but didn't win will appear here once their auction closes.{else}Lots you win will appear here once their auction closes.{/if}
+                                            {/if}
+                                        </p>
+                                        <div class="kl-empty__actions">
+                                            {if $selectedWeekId}
+                                            <a class="kl-btn kl-btn--primary" href="{$actualPath}/my_bid?mode=closed&amp;type={if $closedType == 'losing'}winning{else}losing{/if}&amp;week_id={$selectedWeekId}">{if $closedType == 'losing'}See lots I won in this auction{else}See lots I was outbid on{/if}</a>
+                                            <a class="kl-btn kl-btn--ghost" href="{$actualPath}/my_bid?mode=closed&amp;type={$closedType}">Show all auctions</a>
+                                            {else}
+                                            <a class="kl-btn kl-btn--primary" href="{$actualPath}/buy?list=weekly">Browse live auctions</a>
+                                            {/if}
+                                        </div>
+                                    </div>
+                                 </td></tr>
                                 {/if} 
                             </table>
                             </div>
                             </div>
+                            {if $total > 0}
                             <div class="top-display-panel2">
 							<div class="left-area">
 								<div class="results-area" style="width:200px;"><span>{$displayCounterTXT}</span></div>
 								<div class="pagination" style="width:200px;">{$pageCounterTXT}</div>
 							</div>                      
 							</div>
+                            {/if}
                             
                             
                             

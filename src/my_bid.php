@@ -244,6 +244,12 @@ function closed(){
 			$weekOptions[] = $row_week;
 		}
 	}
+	// A week that is not in this buyer's list (e.g. an edited URL) is treated as "all".
+	$selectedWeekTitle = '';
+	foreach($weekOptions as $wk){
+		if((int)$wk['auction_week_id'] === $week_id){ $selectedWeekTitle = $wk['auction_week_title']; break; }
+	}
+	if($selectedWeekTitle === ''){ $week_id = 0; }
 	################ 
 	
 	if($type=='losing'){
@@ -368,6 +374,7 @@ function closed(){
 	$smarty->assign('bidDetails', $dataBid);
 	$smarty->assign('weekOptions', $weekOptions);
 	$smarty->assign('selectedWeekId', $week_id);
+	$smarty->assign('selectedWeekTitle', $selectedWeekTitle);
 	$smarty->assign('closedType', $type == 'losing' ? 'losing' : 'winning');
 	$smarty->assign('displayCounterTXT', displayCounter($total, $GLOBALS['offset'], $GLOBALS['toshow'], "headertext", $message="", $start=5, $end=100, $step=5, $use=1));			
 	$smarty->assign('pageCounterTXT', pageCounter($total, $GLOBALS['offset'], $GLOBALS['toshow'], "headertext", $groupby=10, $showcounter=1, $linkStyle='view_link', $redText='headertext'));
