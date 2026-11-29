@@ -48,198 +48,120 @@ function toggleDiv(id,flagit) {
                                 <h1>My Active Bids</h1>
                                 <!--<p>(*Note:This is an "at a glance view".For complete details please refer to User Section located at right). </p>-->
                                 </div>
-                        <div class="light-grey-bg-inner">
-                        	<div class="inner-grey">
-                            <!--<div class="left-submenu">
-                                <span class="goto-span"><strong>GO TO: <u>FIXED PRICE</u></strong></span>
-                                <ul class="menu">
-                                    <li>[<a href="{$actualPath}/offers">My Outgoing Counters</a>]</li>
-                                    <li>[<a href="{$actualPath}/offers?mode=incoming_counters">My Incoming Counters</a>]</li>
-                                </ul>
-                            </div>-->
-                           
-                            
-                            
-                            <div class="right-submenu">
-                                <span class="goto-span"><strong>ITEMS I AM CURRENTLY:</strong></span>
-                                <ul class="menu">
-                                    <li>[<!--  <a href="{$actualPath}/my_bid">My Bids</a>--></li>
-									<li><img class="imgprpty" src="{$smarty.const.CLOUD_STATIC}winning-bid-img.png" width="13" height="14" border="0" /><a class="green" href="{$actualPath}/my_bid?mode=winning">Winning</a>]</li>
-                                    <li>&nbsp;[</li>
-									<li><img class="imgprpty" src="{$smarty.const.CLOUD_STATIC}losing-bid-img.png" width="13" height="14" border="0"  /><a class="red" href="{$actualPath}/my_bid?mode=losing">Losing</a>]</li>
-                                    <li>&nbsp;[<a href="{$actualPath}/my_bid">All</a>]</li>
-                                </ul>	
+                        {assign var="klMode" value=$smarty.request.mode|default:''}
+                        <nav class="kl-tabs" aria-label="My active bids">
+                            <span class="kl-tabs__label">Items I am currently</span>
+                            <div class="kl-tabs__list">
+                                <a class="kl-tab kl-tab--all{if $klMode != 'winning' && $klMode != 'losing'} is-active{/if}" href="{$actualPath}/my_bid"{if $klMode != 'winning' && $klMode != 'losing'} aria-current="page"{/if}>
+                                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>All
+                                </a>
+                                <a class="kl-tab kl-tab--won{if $klMode == 'winning'} is-active{/if}" href="{$actualPath}/my_bid?mode=winning"{if $klMode == 'winning'} aria-current="page"{/if}>
+                                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9A2 2 0 0 0 19.7 9H14zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Winning
+                                </a>
+                                <a class="kl-tab kl-tab--lost{if $klMode == 'losing'} is-active{/if}" href="{$actualPath}/my_bid?mode=losing"{if $klMode == 'losing'} aria-current="page"{/if}>
+                                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9A2 2 0 0 0 4.3 15H10zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Losing
+                                </a>
                             </div>
-                            </div>
-                            <div class="clear"></div>
-                        </div>
+                        </nav>
                         <div class="display-listing-main">
-                        	<div>
-                            
-                             <div class="top-display-panel2">
-                                <div class="left-area">
-                                    <div class="results-area" style="width:200px;"><span>{$displayCounterTXT}</span></div>
-                                    <div class="pagination" style="width:200px;">{$pageCounterTXT}</div>                            
-                            </div>                      
-                            </div>
-                            <div class="display-listing-main buylist pt20 pb20" id="offers">
-                        	<div>
-                            <table class="list-bid-det-main" cellpadding="0" cellspacing="0" border="0">
-                             {if $total > 0}
-                             {section name=counter loop=$bidDetails}
-							 	<tr>
-                                    <td colspan="4">
-                                        <div class="gnrl-listing">
-                                        <div>
-                                        <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                                            <tr>
-                                                <th width="10%" class="text bold">Bid Won/Lost</th>
-                                                <th width="20%" class="text bold">Bid Time</th>
-                                                <th width="20%" class="text bold">Bid Date</th>
-                                                <th width="20%" class="text bold">My Proxy Bid</th>
-                                            </tr>
-                                       {section name=bid_count loop=$bidDetails[counter].bids}
-                                       {if $bidDetails[counter].max_amount_no!='1'} 
-                                            {if ($bidDetails[counter].bids[bid_count].bid_is_won=='1' || $bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount) && $bidDetails[counter].auction_is_sold <>'2'}
-                                                  <tr class="green">
-                                                   <td style="border-left:1px solid #DFDFDF;">
-                                                    &nbsp;&nbsp;<img src="{$smarty.const.CLOUD_STATIC}winning-bid-img.png" border="0" title="winning" />
-                                                   </td>
-                                                   <td class="text">{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%I:%M:00 %p"} EDT</td>
-                                                   <td class="text">{*{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%A"} &nbsp;&nbsp;*}{$bidDetails[counter].bids[bid_count].post_date}</td>
-                                                   <td class="text">{if $bidDetails[counter].proxy_amnt > $bidDetails[counter].bids[bid_count].bid_amount}${$bidDetails[counter].proxy_amnt|number_format:2}{else}${$bidDetails[counter].bids[bid_count].bid_amount|number_format:2}{/if}</td>
-                                                   </tr>
-                                                {/if}
-                                                {if ($bidDetails[counter].bids[bid_count].bid_is_won=='1' || $bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount) && $bidDetails[counter].auction_is_sold =='2'}
-                                                   <tr class="green">
-                                                    <td style="border-left:1px solid #DFDFDF;">
-                                                    &nbsp;&nbsp;<img src="{$smarty.const.CLOUD_STATIC}winning-bid-img.png" border="0" title="winning" />
-                                                   </td>
-                                                   <td class="text">{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%I:%M:00 %p"} EDT</td>
-                                                   <td class="text">{*{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%A"} &nbsp;&nbsp;*}{$bidDetails[counter].bids[bid_count].post_date}</td>
-                                                   <td class="text">{if $bidDetails[counter].proxy_amnt > $bidDetails[counter].bids[bid_count].bid_amount}${$bidDetails[counter].proxy_amnt|number_format:2}{else}${$bidDetails[counter].bids[bid_count].bid_amount|number_format:2}{/if}</td>
-                                                   </tr>
-                                                {/if}
-                                         {else}
-                                         		{if ($bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount)  && $bidDetails[counter].bids[bid_count].is_proxy==1}
-                                                  <tr class="green">
-                                                   <td style="border-left:1px solid #DFDFDF;">
-                                                    &nbsp;&nbsp;<img src="{$smarty.const.CLOUD_STATIC}winning-bid-img.png" border="0" title="winning" />
-                                                   </td>
-                                                   <td class="text">{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%I:%M:00 %p"} EDT</td>
-                                                   <td class="text">{*{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%A"} &nbsp;&nbsp;*}{$bidDetails[counter].bids[bid_count].post_date}</td>
-                                                   <td class="text">{if $bidDetails[counter].proxy_amnt > $bidDetails[counter].bids[bid_count].bid_amount}${$bidDetails[counter].proxy_amnt|number_format:2}{else}${$bidDetails[counter].bids[bid_count].bid_amount|number_format:2}{/if}</td>
-                                                   </tr>
-                                                {/if}
-                                                {if ($bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount) && $bidDetails[counter].auction_is_sold =='2' && $bidDetails[counter].bids[bid_count].is_proxy=='1'}
-                                                   <tr class="green">
-                                                    <td style="border-left:1px solid #DFDFDF;">
-                                                    &nbsp;&nbsp;<img src="{$smarty.const.CLOUD_STATIC}winning-bid-img.png" border="0" title="winning" />
-                                                   </td>
-                                                   <td class="text">{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%I:%M:00 %p"} EDT</td>
-                                                   <td class="text">{*{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%A"} &nbsp;&nbsp;*}{$bidDetails[counter].bids[bid_count].post_date}</td>
-                                                   <td class="text">{if $bidDetails[counter].proxy_amnt > $bidDetails[counter].bids[bid_count].bid_amount}${$bidDetails[counter].proxy_amnt|number_format:2}{else}${$bidDetails[counter].bids[bid_count].bid_amount|number_format:2}{/if}</td>
-                                                   </tr>
-                                                {/if}
-                                                {if ($bidDetails[counter].bids[bid_count].bid_is_won=='1' || $bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount) && $bidDetails[counter].auction_is_sold <>'2' && $bidDetails[counter].bids[bid_count].is_proxy=='0'}
-                                                
-                                                   <tr class="red">
-                                                    <td style="border-left:1px solid #DFDFDF;">
-                                                    &nbsp;&nbsp;<img src="{$smarty.const.CLOUD_STATIC}losing-bid-img.png" border="0" title="losing" />
-                                                   </td>
-                                                   <td class="text">{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%I:%M:00 %p"} EDT</td>
-                                                   <td class="text">{*{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%A"} &nbsp;&nbsp;*}{$bidDetails[counter].bids[bid_count].post_date}</td>
-                                                   <td class="text">{if $bidDetails[counter].proxy_amnt > $bidDetails[counter].bids[bid_count].bid_amount}${$bidDetails[counter].proxy_amnt|number_format:2}{else}${$bidDetails[counter].bids[bid_count].bid_amount|number_format:2}{/if}</td>
-                                                   </tr>
-                                                {/if}
-                                                      
-                                         {/if}       
-                                                {if $bidDetails[counter].highest_bid > $bidDetails[counter].bids[bid_count].bid_amount}
-                                                   <tr class="red">
-                                                    <td style="border-left:1px solid #DFDFDF;">
-                                                    &nbsp;&nbsp;<img src="{$smarty.const.CLOUD_STATIC}losing-bid-img.png" border="0" title="losing" />
-                                                    </td>
-                                                    <td class="text">{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%I:%M:00 %p"} EDT</td>
-                                                    <td class="text">{*{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%A"} &nbsp;&nbsp;*}{$bidDetails[counter].bids[bid_count].post_date}</td>
-                                                    <td class="text">{if $bidDetails[counter].proxy_amnt > $bidDetails[counter].bids[bid_count].bid_amount}${$bidDetails[counter].proxy_amnt|number_format:2}{else}${$bidDetails[counter].bids[bid_count].bid_amount|number_format:2}{/if}</td>
-                                                    </tr>
-                                                {/if} 
-                                         {/section}
-                                          
-                                        </table>
-                                        </div>
-                                       </div> 
-                                    </td>
-                                    
-                                </tr>
-                                <tr>
-                                    <td style="width:130px;" valign="top">
-                                        <div class="posterdetails">
-                                        <div id="gallery_{$smarty.section.counter.index}" style="margin:12px;">
-                                        <table align="center"><tbody><tr><td align="left" valign="middle" style="border:none;">
-                                                <div class="buylisttb">
-                                       <div><img  class="image-brdr" src="{$bidDetails[counter].image_path}" border="0"  border="0" onclick="redirect_poster_details({$bidDetails[counter].auction_id}, 2);" style="cursor:pointer;" /></div></div>
-                                       </td></tr></tbody></table>
-                                         </div>
-                                       </div>
-                                    </td>
-                                    <td style="width:129px;" valign="top" class="text">
-                                    <span style="cursor:pointer;" onclick="redirect_poster_details({$bidDetails[counter].auction_id}, 2);"> &nbsp;&nbsp;{$bidDetails[counter].poster_title}{*$bidDetails[counter].poster_sku*}</span><br/><br/>
-                                     {if $bidDetails[counter].fk_auction_type_id==3}
-                                        <strong>&nbsp;&nbsp;Start Bid</strong><br />
-                                        <span><em>&nbsp;&nbsp;${$bidDetails[counter].auction_asked_price|number_format:2}</em></span><br />
-                                     {/if} 
-                                     {if $bidDetails[counter].fk_auction_type_id==2}
-                                        <strong>&nbsp;&nbsp;Start Bid</strong><br />
-                                        <span><em>&nbsp;&nbsp;${$bidDetails[counter].auction_asked_price|number_format:2}</em></span><br />
-                                       {* <strong>&nbsp;&nbsp;Buy Now</strong><br />
-                                        <span><em>&nbsp;&nbsp;${$bidDetails[counter].auction_buynow_price|number_format:2}</em></span><br />*}
-                                     {/if}  
-                                     {if $bidDetails[counter].fk_auction_type_id==1}
-                                        <strong>Asking Price</strong><br />
-                                        <span><em>${$bidDetails[counter].auction_asked_price|number_format:2}</em></span><br />
-                                     {/if}
-                                    </td>
-                                    <td style="width:348px; padding:0 15px;" valign="top" >
-                                         <p class="poster-txt">{$bidDetails[counter].poster_desc}</p>
-                                    </td>
-                                    <td style="width:173px;" valign="top" class="poster-txt">
-                                    <p onMouseOver="toggleDiv('div_{$bidDetails[counter].auction_id}',1)" onMouseOut="toggleDiv('div_{$bidDetails[counter].auction_id}',0)" style="cursor:pointer;">Number of Bids: {$bidDetails[counter].count_bid}</p>
-                                    <!-- Tooltip starts Here -->
-                                   
-                                    <div id="div_{$bidDetails[counter].auction_id}" class="div">
-                                    <ul>
-                                    {section name=pop_counter loop=$bidDetails[counter].bid_popup}
-                                    <li>&nbsp;<b>{$bidDetails[counter].bid_popup[pop_counter].user_name}:</b>&nbsp;${$bidDetails[counter].bid_popup[pop_counter].bid_amount}&nbsp;</li>
-                                    {/section}
-                                    </ul>
-                                    </div>
-                                    
-                                    <!-- Tooltip ends Here -->
-                                    <p>Highest Bid: ${$bidDetails[counter].highest_bid|number_format:2}</p>
-                                    </td>
-                                </tr>
-                                
-                                {/section}
-								<tr>
-								<td colspan="4">&nbsp;
-								
-								</td>
-								</tr>
-                                {else}
-                                 <tr><td colspan="3" align="center" class="text bold">No records found!</td></tr>
-                                {/if} 
-                            </table>
-                            </div>
-                            </div>
+                            <div>
+                            {if $total > 0}
                             <div class="top-display-panel2">
                                 <div class="left-area">
                                     <div class="results-area" style="width:200px;"><span>{$displayCounterTXT}</span></div>
-                                    <div class="pagination" style="width:200px;">{$pageCounterTXT}</div>                            
-                            	</div>                      
-                            	</div>
+                                    <div class="pagination" style="width:200px;">{$pageCounterTXT}</div>
+                                </div>
                             </div>
-                        </div>  
+                            {/if}
+                            <div class="display-listing-main buylist pt20 pb20" id="offers">
+                            <div>
+                            {if $total > 0 && $bidDetails}
+                                <ul class="kl-items">
+                                {section name=counter loop=$bidDetails}
+                                    {assign var="klHref" value="`$actualPath`/buy?mode=poster_details&amp;auction_id=`$bidDetails[counter].auction_id`&amp;live_item=1"}
+                                    {assign var="klWin" value=0}
+                                    {capture name=klRows}
+                                    {section name=bid_count loop=$bidDetails[counter].bids}
+                                        {assign var="klRow" value=""}
+                                        {if $bidDetails[counter].max_amount_no != '1'}
+                                            {if $bidDetails[counter].bids[bid_count].bid_is_won == '1' || $bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount}{assign var="klRow" value="win"}{elseif $bidDetails[counter].highest_bid > $bidDetails[counter].bids[bid_count].bid_amount}{assign var="klRow" value="lose"}{/if}
+                                        {else}
+                                            {if $bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount && $bidDetails[counter].bids[bid_count].is_proxy == 1}{assign var="klRow" value="win"}
+                                            {elseif ($bidDetails[counter].bids[bid_count].bid_is_won == '1' || $bidDetails[counter].highest_bid <= $bidDetails[counter].bids[bid_count].bid_amount) && $bidDetails[counter].auction_is_sold <> '2' && $bidDetails[counter].bids[bid_count].is_proxy == '0'}{assign var="klRow" value="lose"}
+                                            {elseif $bidDetails[counter].highest_bid > $bidDetails[counter].bids[bid_count].bid_amount}{assign var="klRow" value="lose"}{/if}
+                                        {/if}
+                                        {if $klRow == 'win'}{assign var="klWin" value=1}{/if}
+                                        {if $klRow}
+                                        <tr>
+                                            <td>{if $klRow == 'win'}<span class="kl-chip kl-chip--won">Winning</span>{else}<span class="kl-chip kl-chip--lost">Outbid</span>{/if}</td>
+                                            <td>{$bidDetails[counter].bids[bid_count].post_date}</td>
+                                            <td>{$bidDetails[counter].bids[bid_count].bid_time|date_format:"%I:%M %p"} ET</td>
+                                            <td class="kl-num">{if $bidDetails[counter].proxy_amnt > $bidDetails[counter].bids[bid_count].bid_amount}${$bidDetails[counter].proxy_amnt|number_format:2}{else}${$bidDetails[counter].bids[bid_count].bid_amount|number_format:2}{/if}</td>
+                                        </tr>
+                                        {/if}
+                                    {/section}
+                                    {/capture}
+                                    <li class="kl-item">
+                                        <a class="kl-item__thumb" href="{$klHref}"><img src="{$bidDetails[counter].image_path}" alt="{$bidDetails[counter].poster_title|strip_tags|escape:'html'}" loading="lazy" /></a>
+                                        <div class="kl-item__body">
+                                            <div class="kl-item__head">
+                                                <h3 class="kl-item__title"><a class="kl-item__link" href="{$klHref}">{$bidDetails[counter].poster_title}</a></h3>
+                                                {if $klMode == 'winning' || ($klMode != 'losing' && $klWin)}<span class="kl-badge kl-badge--won">Winning</span>{else}<span class="kl-badge kl-badge--lost">Outbid</span>{/if}
+                                            </div>
+                                            <dl class="kl-stats">
+                                                <div><dt>Start bid</dt><dd>${$bidDetails[counter].auction_asked_price|number_format:2}</dd></div>
+                                                <div><dt>Highest bid</dt><dd>{if $bidDetails[counter].highest_bid > 0}${$bidDetails[counter].highest_bid|number_format:2}{else}<span class="kl-dash">&mdash;</span>{/if}</dd></div>
+                                                <div class="kl-pop" tabindex="0"><dt>Bids</dt><dd>{$bidDetails[counter].count_bid}
+                                                    {if $bidDetails[counter].bid_popup}
+                                                    <ul class="kl-pop__list" role="tooltip">
+                                                    {section name=pop_counter loop=$bidDetails[counter].bid_popup}
+                                                        <li><span>{$bidDetails[counter].bid_popup[pop_counter].user_name}</span> ${$bidDetails[counter].bid_popup[pop_counter].bid_amount}</li>
+                                                    {/section}
+                                                    </ul>
+                                                    {/if}
+                                                </dd></div>
+                                                {if $bidDetails[counter].auction_actual_end_datetime}<div><dt>Ends</dt><dd>{$bidDetails[counter].auction_actual_end_datetime|date_format:"%b %e, %I:%M %p"} ET</dd></div>{/if}
+                                            </dl>
+                                            {if $bidDetails[counter].poster_desc}<div class="kl-item__desc">{$bidDetails[counter].poster_desc}</div>{/if}
+                                            {if $smarty.capture.klRows|strip}
+                                            <table class="kl-bids kl-bids--hist">
+                                                <caption>Your bids</caption>
+                                                <thead><tr><th scope="col">Status</th><th scope="col">Date</th><th scope="col">Time</th><th scope="col" class="kl-num">My proxy bid</th></tr></thead>
+                                                <tbody>{$smarty.capture.klRows}</tbody>
+                                            </table>
+                                            {/if}
+                                        </div>
+                                    </li>
+                                {/section}
+                                </ul>
+                            {else}
+                                <div class="kl-empty" role="status">
+                                    <svg class="kl-empty__icon" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" focusable="false">
+                                        <circle cx="32" cy="32" r="30" fill="#fff5f5"/>
+                                        <path d="M22 26l12-12 8 8-12 12z" fill="none" stroke="#bd1a21" stroke-width="3" stroke-linejoin="round"/>
+                                        <path d="M30 30l-12 12" stroke="#bd1a21" stroke-width="3" stroke-linecap="round"/>
+                                        <path d="M20 48h24" stroke="#bd1a21" stroke-width="3" stroke-linecap="round"/>
+                                    </svg>
+                                    <h3 class="kl-empty__title">{if $klMode == 'winning'}You're not winning any items right now{elseif $klMode == 'losing'}You haven't been outbid on any items{else}No active bids{/if}</h3>
+                                    <p class="kl-empty__text">{if $klMode == 'winning' || $klMode == 'losing'}This list only includes items in auctions that are live now.{else}Items you bid on will appear here while their auction is live.{/if}</p>
+                                    <div class="kl-empty__actions">
+                                        {if $klMode == 'winning' || $klMode == 'losing'}<a class="kl-btn kl-btn--ghost" href="{$actualPath}/my_bid">See all my bids</a>{/if}
+                                        <a class="kl-btn kl-btn--primary" href="{$actualPath}/buy?list=weekly">Browse live auctions</a>
+                                    </div>
+                                </div>
+                            {/if}
+                            </div>
+                            </div>
+                            {if $total > 0}
+                            <div class="top-display-panel2">
+                                <div class="left-area">
+                                    <div class="results-area" style="width:200px;"><span>{$displayCounterTXT}</span></div>
+                                    <div class="pagination" style="width:200px;">{$pageCounterTXT}</div>
+                                </div>
+                            </div>
+                            {/if}
+                            </div>
+                        </div>
                         <div class="clear"></div>                      
                     </div>
                     </div>

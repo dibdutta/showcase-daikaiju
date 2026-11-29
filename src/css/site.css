@@ -9461,3 +9461,16 @@ table.kl-bids td.kl-num { font-weight: bold; }
   .kl-stats { gap: 8px 20px; }
   table.kl-bids--hist th:nth-child(3), table.kl-bids--hist td:nth-child(3) { display: none; }
 }
+
+/* ── My Active Bids (my_bids.tpl): "All" tab + bidder popover on the bid count ── */
+a.kl-tab--all.is-active:link, a.kl-tab--all.is-active:visited { background: #1c1c1c; color: #fff; }
+.kl-stats .kl-pop { position: relative; cursor: help; outline: none; }
+.kl-stats .kl-pop dd { text-decoration: underline dotted #999; text-underline-offset: 3px; }
+.kl-pop__list {
+  display: none; position: absolute; top: 100%; left: 0; z-index: 50; min-width: 170px; margin: 6px 0 0; padding: 8px 0;
+  list-style: none; background: #1c1c1c; border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.18);
+}
+.kl-pop:hover .kl-pop__list, .kl-pop:focus .kl-pop__list, .kl-pop:focus-within .kl-pop__list { display: block; }
+.kl-pop:focus-visible { outline: 3px solid rgba(189,26,33,.35); outline-offset: 2px; border-radius: 4px; }
+.kl-pop__list li { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding: 4px 12px; font-size: 13px; color: #fff; white-space: nowrap; }
+.kl-pop__list li span { color: #ccc; }
