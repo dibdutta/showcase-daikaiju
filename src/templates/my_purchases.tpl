@@ -50,39 +50,21 @@ function toggleDiv(id,flagit) {
                                 </div>
                     
                     
-					<div class="top-display-panel2">
-								<div class="sortblock">{$displaySortByTXT}</div>
-								<div class="left-area">
-									<div class="results-area">{$displayCounterTXT}</div>
-									<div class="pagination">{$pageCounterTXT}</div>
-								</div>                        
-							</div>
-
-
-                    
-                    <div class="light-grey-bg-inner">
-                    	<div class="inner-grey">
-                       <!--   <div class="left-submenu">
-                        <span class="goto-span"><strong>GO TO: <u>FIXED PRICE</u></strong></span>
-                        <ul class="menu">
-                            <li>[<a href="{$actualPath}/offers">My Outgoing Counters</a>]</li>
-                            <li>[<a href="{$actualPath}/offers?mode=incoming_counters">My Incoming Counters</a>]</li>
-                        </ul>
-                        </div>-->
-                        <div class="right-submenu">
-                            <span class="goto-span"><strong>MY CLOSED ITEMS:</strong></span>
-                            <ul class="menu">
-                                    <li>[<!--  <a href="{$actualPath}/my_bid">My Bids</a>--></li>
-                                    <li><img class="imgprpty" src="{$smarty.const.CLOUD_STATIC}losing-bid-img.png" width="13" height="14" border="0"  /><a class="red" href="{$actualPath}/my_bid?mode=closed&type=losing">My Losing</a>|</li>
-                                    <li><img class="imgprpty" src="{$smarty.const.CLOUD_STATIC}winning-bid-img.png" width="13" height="14" border="0" /><a class="green" href="{$actualPath}/my_bid?mode=closed&type=winning">My Winning</a>]</li>
-                                    <li>[<a href="{$actualPath}/my_bid?mode=fixed_puchases">Purchases</a>]</li>
-                                </ul>	
-                        </div>
-                        
-                        </div>
-                        <div class="clear"></div>
-                    </div>
-                    
+                    {assign var="klTab" value="purchases"}
+                            <nav class="kl-tabs" aria-label="My closed items">
+                                <span class="kl-tabs__label">Items I have</span>
+                                <div class="kl-tabs__list">
+                                    <a class="kl-tab kl-tab--lost{if $klTab == 'losing'} is-active{/if}" href="{$actualPath}/my_bid?mode=closed&amp;type=losing"{if $klTab == 'losing'} aria-current="page"{/if}>
+                                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.7a2 2 0 0 0-2 1.7l-1.4 9A2 2 0 0 0 4.3 15H10zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Lost
+                                    </a>
+                                    <a class="kl-tab kl-tab--won{if $klTab == 'winning'} is-active{/if}" href="{$actualPath}/my_bid?mode=closed&amp;type=winning"{if $klTab == 'winning'} aria-current="page"{/if}>
+                                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.4-9A2 2 0 0 0 19.7 9H14zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Won
+                                    </a>
+                                    <a class="kl-tab kl-tab--buy{if $klTab == 'purchases'} is-active{/if}" href="{$actualPath}/my_bid?mode=fixed_puchases"{if $klTab == 'purchases'} aria-current="page"{/if}>
+                                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Purchases
+                                    </a>
+                                </div>
+                            </nav>
                     <!--<div class="light-grey-bg-inner">
                     <input type="button" class="select-all-btn" />
                     <input type="button" class="watch-slctd-btn" />
@@ -93,122 +75,75 @@ function toggleDiv(id,flagit) {
                     
                     <div class="display-listing-main buylist pt20 pb20" id="offers">
                         	<div>
-                    {if $total > 0}
-                        <table class="list-bid-det-main" cellpadding="0" cellspacing="0" border="0">
+                    {if $auctionRows}
+                        <ul class="kl-items">
                         {section name=counter loop=$auctionRows}
-                            <tr>
-                                <td width="18%" valign="top">
-									<div id="gallery_{$smarty.section.counter.index}" class="posterdetails">
-                                    <table align="center"><tbody><tr><td align="left" valign="middle" style="border:none;">
-									<div class="buylisttb">
-                                       <div>
-									<img  class="image-brdr" src="{$auctionRows[counter].image_path}" border="0"  border="0" onclick="redirect_poster_details({$auctionRows[counter].auction_id}, 1);" style="cursor:pointer;" />
+                            {assign var="klHref" value="`$actualPath`/buy?mode=poster_details&amp;auction_id=`$auctionRows[counter].auction_id`&amp;fixed=1"}
+                            {assign var='offers' value=$auctionRows[counter].offers}
+                            <li class="kl-item">
+                                <a class="kl-item__thumb" href="{$klHref}"><img src="{$auctionRows[counter].image_path}" alt="{$auctionRows[counter].poster_title|strip_tags|escape:'html'}" loading="lazy" /></a>
+                                <div class="kl-item__body">
+                                    <div class="kl-item__head">
+                                        <h3 class="kl-item__title"><a class="kl-item__link" href="{$klHref}">{$auctionRows[counter].poster_title}</a></h3>
                                     </div>
-                                    </div>
-                                    </td></tr></tbody></table>
-									</div>
-                                </td>
-                                <td width="15%" valign="top">
-                                	<p class="poster-txt" style="cursor:pointer;" onclick="redirect_poster_details({$auctionRows[counter].auction_id}, 1);"><b>{$auctionRows[counter].poster_title}</b>&nbsp;{*$auctionRows[counter].poster_sku*}</p>
-									<p class="poster-txt">
-									{section name=catCounter loop=$auctionRows[counter].categories}
-										{if $auctionRows[counter].categories[catCounter].fk_cat_type_id == 1}
-										<b>Size : </b> {$auctionRows[counter].categories[catCounter].cat_value}<br />
-										{elseif $auctionRows[counter].categories[catCounter].fk_cat_type_id == 2}
-										<b>Genre : </b> {$auctionRows[counter].categories[catCounter].cat_value}<br />
-										{elseif $auctionRows[counter].categories[catCounter].fk_cat_type_id == 5}
-										<b>Condition : </b> {$auctionRows[counter].categories[catCounter].cat_value}<br />
-										{/if}
-									{/section}
-									</p>
-                                </td>
-                                <td width="30%" valign="top" style="width:348px; padding:0 15px;"><p class="poster-txt">{$auctionRows[counter].poster_desc}</p></td>
-                                <td width="25%" valign="top" class="poster-txt">
-                                	{if $auctionRows[counter].count_offer > 0}
-                                        <p class="poster-txt" >Total Offers: {$auctionRows[counter].count_offer}</p>
-                                        <!-- Tooltip starts Here -->
-                                   
-                                    	<div id="div_{$auctionRows[counter].auction_id}" class="div">
-                                    		<ui>
-                                    		{section name=pop_counter loop=$auctionRows[counter].tot_offers}
-                                    			<li><b>&nbsp;Amount:</b>&nbsp; ${$auctionRows[counter].tot_offers[pop_counter].offer_amount}&nbsp;</li>
-                                    		{/section}
-                                    		</ui>
-                                    	</div>
-                                    
-                                    	<!-- Tooltip ends Here -->
-                                        <p class="poster-txt">Highest Offer: <b>${$auctionRows[counter].highest_offer}</b></p>
+                                    {if $auctionRows[counter].categories}
+                                    <ul class="kl-tags">
+                                    {section name=catCounter loop=$auctionRows[counter].categories}
+                                        {if $auctionRows[counter].categories[catCounter].fk_cat_type_id == 1}<li><span>Size</span> {$auctionRows[counter].categories[catCounter].cat_value}</li>
+                                        {elseif $auctionRows[counter].categories[catCounter].fk_cat_type_id == 2}<li><span>Genre</span> {$auctionRows[counter].categories[catCounter].cat_value}</li>
+                                        {elseif $auctionRows[counter].categories[catCounter].fk_cat_type_id == 5}<li><span>Condition</span> {$auctionRows[counter].categories[catCounter].cat_value}</li>
+                                        {/if}
+                                    {/section}
+                                    </ul>
                                     {/if}
-                                </td>
-                            </tr>
-                            {assign var='offers' value=$auctionRows[counter].offers}                            
-                            <tr>
-                                <td colspan="4">
-                                    <div class="gnrl-listing">
-                                    	<div style="margin:12px;">
-                                    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="border-bottom:1px solid #DFDFDF;">
+                                    {if $auctionRows[counter].count_offer > 0}
+                                    <dl class="kl-stats">
+                                        <div><dt>Total offers</dt><dd>{$auctionRows[counter].count_offer}</dd></div>
+                                        <div><dt>Highest offer</dt><dd>${$auctionRows[counter].highest_offer}</dd></div>
+                                    </dl>
+                                    {/if}
+                                    {if $auctionRows[counter].poster_desc}<div class="kl-item__desc">{$auctionRows[counter].poster_desc}</div>{/if}
+                                    <table class="kl-bids">
+                                        <caption>Your offers</caption>
+                                        <thead><tr><th scope="col" class="kl-num">Offer</th><th scope="col">Status</th><th scope="col" class="kl-num">Counter offer</th><th scope="col">Counter status</th></tr></thead>
+                                        <tbody>
+                                        {section name=offerCounter loop=$offers}
                                         <tr>
-                                            {*<th width="10%"class="text bold">Offer Accepted/Rejected</th>*}
-                                    		<th width="13%" class="text bold">Offer</th>
-                                            <th width="27%" class="text bold">Offer's Status</th>
-											<th width="13%" class="text bold">Counter Offer</th>
-											<th width="27%" class="text bold">Counter Offer's Status</th>
-                                    	</tr>
-                                        {section name=offerCounter loop=$offers}                                   
-                                        <tr>
-                                            {*<td align="left">                                            
-                                            {if $offers[offerCounter].offer_is_accepted == '1'}
-                                            	<img src="images/winning-bid-img.png" border="0" />
-                                            {elseif $offers[offerCounter].offer_is_accepted == '2'}
-                                            	<img src="images/losing-bid-img.png" border="0" />
-                                            {/if}
-                                            </td>*}
-                                            <td style="border-left:1px solid #DFDFDF;" align="left" class="text">${$offers[offerCounter].offer_amount}</td>
-                                            <td id="ofr_status_{$offers[offerCounter].offer_id}" align="left" class="text">
-                                            {if $offers[offerCounter].offer_is_accepted == 0}
-                                            	Pending
-                                            {elseif $offers[offerCounter].offer_is_accepted == 1}
-                                            	Accepted
-                                            {elseif $offers[offerCounter].offer_is_accepted == 2}
-                                            	Rejected
-                                            {/if}
-                                            </td>
-											<td align="left" class="text">
-											{if $offers[offerCounter].cntr_offer_id > 0}
-												${$offers[offerCounter].cntr_ofr_offer_amount}
-											{else}
-												--
-											{/if}
-											</td>
-											<td id="cntr_ofr_status_{$offers[offerCounter].offer_id}" align="left" class="text">
-											{if $offers[offerCounter].cntr_offer_id > 0}
-												{if $offers[offerCounter].cntr_ofr_offer_is_accepted == 0}
-													<div style="float:left; padding-right:10px"><input type="button" value="Accept" class="track-btn-small" onclick="acceptOffer({$auctionRows[counter].auction_id}, {$offers[offerCounter].offer_id}, {$offers[offerCounter].cntr_offer_id}, 'buyer');" /></div>
-													<div><input type="button" value="Reject" class="track-btn-small" onclick="rejectOffer({$offers[offerCounter].offer_id}, {$offers[offerCounter].cntr_offer_id}, 'buyer');" /></div>
-                                                {elseif $offers[offerCounter].cntr_ofr_offer_is_accepted == 1}
-                                                	Accepted
-                                                {elseif $offers[offerCounter].cntr_ofr_offer_is_accepted == 2}
-                                                	Rejected
+                                            <td class="kl-num">${$offers[offerCounter].offer_amount}</td>
+                                            <td><span id="ofr_status_{$offers[offerCounter].offer_id}" class="kl-chip {if $offers[offerCounter].offer_is_accepted == 1}kl-chip--won{elseif $offers[offerCounter].offer_is_accepted == 2}kl-chip--lost{else}kl-chip--muted{/if}">{if $offers[offerCounter].offer_is_accepted == 0}Pending{elseif $offers[offerCounter].offer_is_accepted == 1}Accepted{elseif $offers[offerCounter].offer_is_accepted == 2}Rejected{/if}</span></td>
+                                            <td class="kl-num">{if $offers[offerCounter].cntr_offer_id > 0}${$offers[offerCounter].cntr_ofr_offer_amount}{else}<span class="kl-dash">&mdash;</span>{/if}</td>
+                                            <td id="cntr_ofr_status_{$offers[offerCounter].offer_id}">
+                                            {if $offers[offerCounter].cntr_offer_id > 0}
+                                                {if $offers[offerCounter].cntr_ofr_offer_is_accepted == 0}
+                                                <span class="kl-actions">
+                                                    <button type="button" class="kl-sbtn kl-sbtn--primary" onclick="acceptOffer({$auctionRows[counter].auction_id}, {$offers[offerCounter].offer_id}, {$offers[offerCounter].cntr_offer_id}, 'buyer');">Accept</button>
+                                                    <button type="button" class="kl-sbtn" onclick="rejectOffer({$offers[offerCounter].offer_id}, {$offers[offerCounter].cntr_offer_id}, 'buyer');">Reject</button>
+                                                </span>
+                                                {elseif $offers[offerCounter].cntr_ofr_offer_is_accepted == 1}<span class="kl-chip kl-chip--won">Accepted</span>
+                                                {elseif $offers[offerCounter].cntr_ofr_offer_is_accepted == 2}<span class="kl-chip kl-chip--lost">Rejected</span>
                                                 {/if}
-											{else}
-												--
-											{/if}
-											</td>
+                                            {else}<span class="kl-dash">&mdash;</span>{/if}
+                                            </td>
                                         </tr>
                                         {/section}
+                                        </tbody>
                                     </table>
-                                    </div>
-                                   </div> 
-                                </td>                                
-                            </tr>
+                                </div>
+                            </li>
                         {/section}
-                        </table>
+                        </ul>
                     {else}
-                    <table width="100%" cellpadding="3" cellspacing="1" align="left" border="0">
-                            	<tr>
-                                <td colspan="4" align="center" style="font-size:11px; font-weight:bold;">No records found!</td>
-                                </tr></table>
-                    	
+                        <div class="kl-empty" role="status">
+                            <svg class="kl-empty__icon" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" focusable="false">
+                                <circle cx="32" cy="32" r="30" fill="#fff5f5"/>
+                                <path d="M22 20l-4 6v18a2 2 0 0 0 2 2h24a2 2 0 0 0 2-2V26l-4-6zM18 26h28M38 32a6 6 0 0 1-12 0" fill="none" stroke="#bd1a21" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <h3 class="kl-empty__title">No purchases yet</h3>
+                            <p class="kl-empty__text">Fixed-price items you buy or make offers on will appear here once the sale closes.</p>
+                            <div class="kl-empty__actions">
+                                <a class="kl-btn kl-btn--primary" href="{$actualPath}/buy?list=fixed">Shop fixed-price items</a>
+                            </div>
+                        </div>
                     {/if}
                     	</div>
                     </div>

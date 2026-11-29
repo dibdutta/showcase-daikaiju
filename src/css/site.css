@@ -9356,3 +9356,108 @@ a.kl-btn:focus-visible { outline: 3px solid rgba(189,26,33,.35); outline-offset:
   .kl-cf__field { max-width: none; }
   .kl-cf__meta { padding-bottom: 0; }
 }
+
+/* ── My Closed Items / Purchases: tab bar + item cards
+   (my_bids_closed.tpl, my_purchases.tpl) ─────────────────────────────── */
+.kl-tabs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px;
+  margin: 6px 0 18px; font-family: Arial, Helvetica, sans-serif;
+}
+.kl-tabs__label { font-size: 12px; font-weight: bold; letter-spacing: .06em; text-transform: uppercase; color: #555; }
+.kl-tabs__list {
+  display: inline-flex; gap: 4px; padding: 4px;
+  background: #fff; border: 1px solid #e2e2e2; border-radius: 999px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+a.kl-tab:link, a.kl-tab:visited {
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px; border-radius: 999px;
+  font-size: 14px; font-weight: bold; line-height: 1; color: #444; text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+a.kl-tab svg { flex: none; }
+a.kl-tab:hover, a.kl-tab:focus { background: #f3f3f3; color: #1c1c1c; }
+a.kl-tab:focus-visible { outline: 3px solid rgba(189,26,33,.35); outline-offset: 1px; }
+a.kl-tab--lost.is-active:link, a.kl-tab--lost.is-active:visited { background: #bd1a21; color: #fff; }
+a.kl-tab--won.is-active:link,  a.kl-tab--won.is-active:visited  { background: #3a6152; color: #fff; }
+a.kl-tab--buy.is-active:link,  a.kl-tab--buy.is-active:visited  { background: #1c1c1c; color: #fff; }
+
+.kl-items { list-style: none; margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; }
+.kl-item {
+  display: flex; gap: 20px; margin: 0 0 14px; padding: 18px;
+  background: #fff; border: 1px solid #e2e2e2; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.04);
+  transition: box-shadow .15s, border-color .15s;
+}
+.kl-item:hover { border-color: #d0d0d0; box-shadow: 0 4px 14px rgba(0,0,0,.07); }
+a.kl-item__thumb {
+  flex: none; display: flex; align-items: center; justify-content: center;
+  width: 130px; height: 130px; padding: 6px; box-sizing: border-box;
+  background: #f6f6f6; border: 1px solid #ececec; border-radius: 6px; overflow: hidden;
+}
+a.kl-item__thumb img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; border: 0; }
+.kl-item__body { flex: 1 1 auto; min-width: 0; }
+.kl-item__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.kl-item h3.kl-item__title { margin: 0; font: bold 17px/1.35 Arial, Helvetica, sans-serif; text-transform: none; color: #1c1c1c; }
+a.kl-item__link:link, a.kl-item__link:visited { color: #1c1c1c; text-decoration: none; }
+a.kl-item__link:hover, a.kl-item__link:focus { color: #bd1a21; text-decoration: underline; }
+
+.kl-badge {
+  flex: none; display: inline-block; padding: 5px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: bold; line-height: 1; letter-spacing: .03em; text-transform: uppercase; white-space: nowrap;
+}
+.kl-badge--won   { background: #e3f1ea; color: #2c4d40; }
+.kl-badge--lost  { background: #fbe9ea; color: #a3141a; }
+.kl-badge--warn  { background: #fdf1dc; color: #8a5300; }
+.kl-badge--muted { background: #eee;    color: #555; }
+
+.kl-stats { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 12px 0 0; padding: 0; }
+.kl-stats div { margin: 0; }
+.kl-stats dt { margin: 0 0 2px; font-size: 11px; font-weight: bold; letter-spacing: .05em; text-transform: uppercase; color: #777; }
+.kl-stats dd { margin: 0; font-size: 16px; font-weight: bold; color: #1c1c1c; }
+
+.kl-tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 10px 0 0; padding: 0; }
+.kl-tags li { margin: 0; padding: 4px 10px; background: #f3f3f3; border-radius: 4px; font-size: 12px; color: #1c1c1c; }
+.kl-tags li span { color: #777; margin-right: 3px; }
+
+.kl-item__desc {
+  margin: 12px 0 0; font-size: 13px; line-height: 1.55; color: #555;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.kl-item__desc p { margin: 0; }
+
+table.kl-bids { width: 100%; margin: 14px 0 0; border-collapse: collapse; font-size: 13px; }
+table.kl-bids caption {
+  caption-side: top; padding: 0 0 6px; text-align: left;
+  font-size: 11px; font-weight: bold; letter-spacing: .05em; text-transform: uppercase; color: #777;
+}
+table.kl-bids th {
+  padding: 8px 10px; background: #f6f6f6; border: 0; border-bottom: 1px solid #e2e2e2;
+  font-size: 12px; font-weight: bold; text-align: left; color: #555;
+}
+table.kl-bids td { padding: 9px 10px; border: 0; border-bottom: 1px solid #f0f0f0; color: #1c1c1c; vertical-align: middle; }
+table.kl-bids tbody tr:last-child td { border-bottom: 0; }
+table.kl-bids .kl-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.kl-bids td.kl-num { font-weight: bold; }
+
+.kl-chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: bold; line-height: 1.3; white-space: nowrap; }
+.kl-chip--won   { background: #e3f1ea; color: #2c4d40; }
+.kl-chip--lost  { background: #fbe9ea; color: #a3141a; }
+.kl-chip--muted { background: #eee;    color: #555; }
+.kl-dash { color: #aaa; }
+
+.kl-actions { display: inline-flex; gap: 6px; }
+.kl-sbtn {
+  height: 30px; padding: 0 14px; border: 1px solid #bbb; border-radius: 6px; background: #fff;
+  font: bold 13px Arial, Helvetica, sans-serif; color: #1c1c1c; cursor: pointer;
+}
+.kl-sbtn:hover, .kl-sbtn:focus { border-color: #1c1c1c; }
+.kl-sbtn--primary { background: #bd1a21; border-color: #bd1a21; color: #fff; }
+.kl-sbtn--primary:hover, .kl-sbtn--primary:focus { background: #a3141a; border-color: #a3141a; }
+.kl-sbtn:focus-visible { outline: 3px solid rgba(189,26,33,.35); outline-offset: 2px; }
+
+@media (max-width: 600px) {
+  .kl-tabs__list { display: flex; width: 100%; }
+  a.kl-tab:link, a.kl-tab:visited { flex: 1 1 0; justify-content: center; padding: 9px 8px; }
+  .kl-item { flex-direction: column; gap: 14px; padding: 14px; }
+  a.kl-item__thumb { width: 100%; height: 200px; }
+  .kl-stats { gap: 8px 20px; }
+  table.kl-bids--hist th:nth-child(3), table.kl-bids--hist td:nth-child(3) { display: none; }
+}

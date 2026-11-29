@@ -392,6 +392,8 @@ function fixed_puchases(){
     
     if($total>0){
         $auctionRows = $offerObj->fetchMyAuction_OffersNew($_SESSION['sessUserID'], true);
+        // The count query has no auction-type/default-image filter, so the fetch can come back empty.
+        if(!is_array($auctionRows)){ $auctionRows = array(); }
         for($i=0;$i<count($auctionRows);$i++){
             if (file_exists("poster_photo/" . $auctionRows[$i]['poster_thumb'])){
                 $auctionRows[$i]['image_path']=CLOUD_POSTER_THUMB.$auctionRows[$i]['poster_thumb'];
