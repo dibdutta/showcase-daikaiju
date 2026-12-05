@@ -1677,4 +1677,76 @@ function chkTimeOut(){}
  function sendMailAWS($toMail, $toName, $subject, $textContent){
     return sendMail($toMail, $toName, $subject, $textContent);
  }
+
+ /**
+  * Copy a paid fixed-price sale (fk_auction_type_id = 1) into tbl_sold_archive, the table
+  * behind the Sold Items Archive. Live auctions are archived by cron.php when they close;
+  * fixed-price sales are archived here, once the buyer's invoice is paid.
+  *
+  * Safe to call more than once: an item already archived is skipped. Uses mysqli directly
+  * (no DBCommon or die()) so it can run inside JSON endpoints such as paypal_orders.php.
+  *
+  * Returns 'archived', 'exists', 'skipped' (not fixed price / no paid invoice) or 'error'.
+  */
+ function syncFixedSoldArchive($auction_id){
+    $db = $GLOBALS['db_connect'];
+    $auction_id = (int)$auction_id;
+    if($auction_id <= 0){ return 'skipped'; }
+
+    $rs = mysqli_query($db, "SELECT 1 FROM tbl_sold_archive WHERE auction_id = $auction_id AND fk_auction_type_id = 1 LIMIT 1");
+    if($rs === false){ error_log("[SOLD-ARCHIVE] auction=$auction_id existence check failed: ".mysqli_error($db)); return 'error'; }
+    if(mysqli_num_rows($rs) > 0){ return 'exists'; }
+
+    // The buyer's paid, non-cancelled invoice is the proof of sale. The archived amount is the
+    // item's line amount on that invoice (the accepted offer or Buy Now price, before shipping/tax).
+    $sql = "SELECT a.auction_id, a.fk_poster_id, ita.amount, i.invoice_generated_on,
+                   TRIM(CONCAT(COALESCE(u.firstname,''),' ',COALESCE(u.lastname,''))) AS winnerName,
+                   (SELECT pi.poster_thumb FROM tbl_poster_images pi
+                     WHERE pi.fk_poster_id = a.fk_poster_id AND pi.is_default = '1' LIMIT 1) AS poster_thumb
+            FROM tbl_auction a
+            JOIN tbl_invoice_to_auction ita ON ita.fk_auction_id = a.auction_id
+            JOIN tbl_invoice i ON i.invoice_id = ita.fk_invoice_id
+                              AND i.is_buyers_copy = '1' AND i.is_paid = '1' AND i.is_cancelled = '0'
+            LEFT JOIN user_table u ON u.user_id = i.fk_user_id
+            WHERE a.auction_id = $auction_id AND a.fk_auction_type_id = '1'
+            ORDER BY i.paid_on DESC, i.invoice_id DESC
+            LIMIT 1";
+    $rs = mysqli_query($db, $sql);
+    if($rs === false){ error_log("[SOLD-ARCHIVE] auction=$auction_id lookup failed: ".mysqli_error($db)); return 'error'; }
+    $row = mysqli_fetch_assoc($rs);
+    if(!$row){ return 'skipped'; }
+
+    $insert = "INSERT INTO tbl_sold_archive
+                 (auction_id, invoice_generated_on, fk_auction_type_id, poster_id, winnerName, soldamnt, is_cloud, auction_week_id, poster_thumb)
+               VALUES ($auction_id,
+                       '".mysqli_real_escape_string($db, (string)$row['invoice_generated_on'])."',
+                       1,
+                       ".(int)$row['fk_poster_id'].",
+                       '".mysqli_real_escape_string($db, (string)$row['winnerName'])."',
+                       ".(float)$row['amount'].",
+                       1,
+                       0,
+                       '".mysqli_real_escape_string($db, (string)$row['poster_thumb'])."')";
+    if(!mysqli_query($db, $insert)){
+        error_log("[SOLD-ARCHIVE] auction=$auction_id insert failed: ".mysqli_error($db));
+        return 'error';
+    }
+    error_log("[SOLD-ARCHIVE] auction=$auction_id archived (winner=\"{$row['winnerName']}\", amount={$row['amount']})");
+    return 'archived';
+ }
+
+ /**
+  * Archive the fixed-price items (fk_auction_type_id = 1) on a paid buyer invoice.
+  * Weekly auction items (type 2) are skipped here: cron.php archives them when the auction closes.
+  */
+ function syncFixedSoldArchiveForInvoice($invoice_id){
+    $invoice_id = (int)$invoice_id;
+    $rs = mysqli_query($GLOBALS['db_connect'],
+        "SELECT DISTINCT ita.fk_auction_id
+           FROM tbl_invoice_to_auction ita
+           JOIN tbl_auction a ON a.auction_id = ita.fk_auction_id AND a.fk_auction_type_id = '1'
+          WHERE ita.fk_invoice_id = $invoice_id");
+    if($rs === false){ return; }
+    while($r = mysqli_fetch_assoc($rs)){ syncFixedSoldArchive($r['fk_auction_id']); }
+ }
 ?>

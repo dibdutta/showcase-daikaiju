@@ -128,6 +128,8 @@ if($ack != 'SUCCESS' && $ack != 'SUCCESSWITHWARNING'){
 			}
 		}
 		
+		syncFixedSoldArchiveForInvoice($_SESSION['invoice_id']); // fixed-price items -> Sold Items Archive
+
 		$invoiceObj->generateSellerInvoice($_SESSION['invoice_id']);
 		$invoiceObj->mailInvoice($_SESSION['invoice_id'],'invoice');
 

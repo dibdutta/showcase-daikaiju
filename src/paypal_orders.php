@@ -248,6 +248,8 @@ if ($action === 'capture_order') {
         }
     }
 
+    syncFixedSoldArchiveForInvoice($invoice_id); // fixed-price items -> Sold Items Archive
+
     $invoiceObj->generateSellerInvoice($invoice_id);
     $invoiceObj->mailInvoice($invoice_id, 'invoice');
     unset($_SESSION[$sessKey]);

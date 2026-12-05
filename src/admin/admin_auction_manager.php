@@ -3571,6 +3571,7 @@ function bulkupload_pending(){
                 
             }
         }
+        syncFixedSoldArchiveForInvoice($_REQUEST['invoice_id']); // fixed-price items -> Sold Items Archive
         $dbCommonObj->generateSellerInvoice($_REQUEST['invoice_id']);
         $dbCommonObj->mailInvoice($_REQUEST['invoice_id'],'phone_order_approve');
     }
