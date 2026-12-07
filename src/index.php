@@ -247,12 +247,20 @@ function buildLiveAuctionHero($liveWeek){
 	}
 
 	$next = null;
-	$nextRs = mysqli_query($db, "SELECT auction_week_title, auction_week_start_date FROM tbl_auction_week
-	                             WHERE is_stills = '0' AND auction_week_start_date > NOW()
-	                             ORDER BY auction_week_start_date ASC LIMIT 1");
+	$nextRs = mysqli_query($db, "SELECT w.auction_week_title, w.auction_week_start_date,
+	                                    (SELECT COUNT(*) FROM tbl_auction a
+	                                      WHERE a.fk_auction_week_id = w.auction_week_id AND a.auction_is_approved = '1') AS lots
+	                             FROM tbl_auction_week w
+	                             WHERE w.is_stills = '0' AND w.auction_week_start_date > NOW()
+	                             ORDER BY w.auction_week_start_date ASC LIMIT 1");
 	if($nextRs && ($r = mysqli_fetch_assoc($nextRs))){
-		$next = array('title' => $r['auction_week_title'],
-		              'starts' => date('l, F j', strtotime($r['auction_week_start_date'])));
+		$ts = strtotime($r['auction_week_start_date']);
+		$next = array('title'  => $r['auction_week_title'],
+		              'starts' => date('l, F j', $ts),
+		              'time'   => date('g:i A', $ts),
+		              'month'  => date('M', $ts),
+		              'day'    => date('j', $ts),
+		              'lots'   => (int)$r['lots']);
 	}
 
 	// "Halloween Auction" → "Halloween" + accented "Auction"

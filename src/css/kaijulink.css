@@ -401,12 +401,94 @@ a.kl-live-btn--block:visited { display: flex; width: 100%; height: 48px; font-si
 a.kl-live-signin:link,
 a.kl-live-signin:visited { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; color: #bd1a21; text-decoration: underline; }
 
-.kl-live-next { background: #262626; color: #d6d6d6; font-size: 13px; }
-.kl-live-next-inner { width: 1200px; margin: 0 auto; padding: 12px 201px 12px 32px; box-sizing: border-box; display: flex; gap: 6px; align-items: center; }
-.kl-live-next-inner strong { color: #fff; }
-.kl-live-next-inner a:link,
-.kl-live-next-inner a:visited { margin-left: auto; color: #ff8a85; font-weight: 600; text-decoration: none; }
-.kl-live-next-inner a:hover { color: #fff; }
+/* "Coming up next" banner under the live-auction hero */
+.kl-live-next {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 85% 50%, rgba(189, 26, 33, 0.22), transparent 60%),
+    linear-gradient(90deg, #1b1b1b 0%, #232323 100%);
+  border-top: 1px solid #333;
+  border-bottom: 1px solid #333;
+  color: #d6d6d6;
+}
+.kl-live-next::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: #bd1a21;
+}
+.kl-live-next-inner {
+  width: 1200px;
+  margin: 0 auto;
+  padding: 26px 32px;
+  box-sizing: border-box;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.kl-next-date {
+  flex: 0 0 auto;
+  width: 72px;
+  padding: 8px 0 10px;
+  background: #141414;
+  border-top: 3px solid #bd1a21;
+  text-align: center;
+  font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.kl-next-date small { display: block; font-size: 13px; font-weight: 600; letter-spacing: 0.16em; color: #ff6b66; text-transform: uppercase; }
+.kl-next-date span { display: block; margin-top: 2px; font-size: 36px; font-weight: 700; line-height: 1; color: #fff; }
+.kl-next-text { flex: 1 1 auto; min-width: 0; }
+.kl-next-eyebrow {
+  font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #9e9e9e;
+}
+.kl-next-title {
+  margin-top: 4px;
+  font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: #fff;
+}
+.kl-next-meta { margin-top: 6px; font-size: 14px; color: #bdbdbd; }
+.kl-next-sep { margin: 0 10px; color: #bd1a21; }
+a.kl-next-btn:link,
+a.kl-next-btn:visited {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 24px;
+  border: 2px solid #bd1a21;
+  font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+a.kl-next-btn span { transition: transform 0.15s ease; }
+a.kl-next-btn:hover { background: #bd1a21; color: #fff; }
+a.kl-next-btn:hover span { transform: translateX(4px); }
+@media (max-width: 1200px) {
+  .kl-live-next-inner { width: 100%; }
+}
+@media (max-width: 700px) {
+  .kl-live-next-inner { flex-wrap: wrap; gap: 16px; padding: 20px; }
+  .kl-next-text { flex-basis: 100%; }
+  .kl-next-title { font-size: 22px; }
+  a.kl-next-btn:link, a.kl-next-btn:visited { width: 100%; box-sizing: border-box; justify-content: center; }
+}
 
 /* LIVE badge + bid count on the "More lots" carousel cards */
 .hp-card-img-wrap { position: relative; }

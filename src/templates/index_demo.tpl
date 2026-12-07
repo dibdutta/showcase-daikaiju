@@ -125,8 +125,18 @@ function updateArrows(wrap) {
 {if $liveHero.next}
 <div class="kl-live-next">
     <div class="kl-live-next-inner">
-        Coming up next: <strong>{$liveHero.next.title|escape:'html'}</strong> &mdash; starts {$liveHero.next.starts}
-        <a href="{$actualPath}/buy?list=upcoming">Preview lots &rarr;</a>
+        <div class="kl-next-date" aria-hidden="true">
+            <small>{$liveHero.next.month}</small>
+            <span>{$liveHero.next.day}</span>
+        </div>
+        <div class="kl-next-text">
+            <div class="kl-next-eyebrow">Coming up next</div>
+            <div class="kl-next-title">{$liveHero.next.title|escape:'html'}</div>
+            <div class="kl-next-meta">
+                Opens {$liveHero.next.starts}{if $liveHero.next.time != '12:00 AM'} at {$liveHero.next.time} EST{/if}{if $liveHero.next.lots > 0}<span class="kl-next-sep">&bull;</span>{$liveHero.next.lots} lot{if $liveHero.next.lots != 1}s{/if} in preview{/if}
+            </div>
+        </div>
+        <a class="kl-next-btn" href="{$actualPath}/buy?list=upcoming">Preview lots <span>&rarr;</span></a>
     </div>
 </div>
 {/if}
