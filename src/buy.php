@@ -1350,7 +1350,8 @@ if(isset($_SESSION['sessUserID'])){
 			if (!empty($_subcatIds))  $_orParts[] = 'ptsu.fk_subcat_id IN ('  . implode(',', $_subcatIds)  . ')';
 			$_whereOr = implode(' OR ', $_orParts);
 
-			// 1. Fixed-price / archived from tbl_auction
+			// 1. Fixed-price items for sale from tbl_auction. Closed weekly/monthly lots are archived
+			//    into tbl_auction too (unsold ones keep auction_is_sold = '0'), so only type 1 counts here.
 			$_excFixed = $_isLiveItem ? '' : "AND p.poster_id != $_posterId";
 			$_relFixRs = mysqli_query($GLOBALS['db_connect'],
 				"SELECT DISTINCT a.auction_id, p.poster_title, pi.poster_thumb, a.auction_asked_price
@@ -1362,6 +1363,7 @@ if(isset($_SESSION['sessUserID'])){
 				 WHERE ($_whereOr)
 				   AND a.auction_is_approved = '1'
 				   AND a.auction_is_sold IN ('0','3')
+				   AND a.fk_auction_type_id = '1'
 				   $_excFixed
 				 ORDER BY a.auction_id DESC
 				 LIMIT 8"
