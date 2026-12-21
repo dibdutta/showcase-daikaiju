@@ -6763,13 +6763,13 @@ function fetchStillsLiveAuctions($view_mode=''){
 				FROM ".TBL_POSTER." p,".TBL_AUCTION." a
 				INNER JOIN ".TBL_POSTER_IMAGES." pi ON a.fk_poster_id = pi.fk_poster_id
 				INNER JOIN tbl_poster_to_category tpc ON a.fk_poster_id = tpc.fk_poster_id
-				WHERE a.auction_is_sold='0' AND a.fk_auction_type_id=1 AND pi.is_default = '1' AND a.fk_poster_id = p.poster_id AND a.auction_is_approved = '1' 
+				WHERE a.auction_is_sold IN ('0','3') AND a.fk_auction_type_id=1 AND pi.is_default = '1' AND a.fk_poster_id = p.poster_id AND a.auction_is_approved = '1' 
 				AND a.in_cart = '0' ";			 
 		}else{
 			$sqlOthers = "SELECT distinct(a.auction_id)
 				FROM ".TBL_POSTER." p,".TBL_AUCTION." a
 				INNER JOIN ".TBL_POSTER_IMAGES." pi ON a.fk_poster_id = pi.fk_poster_id
-				WHERE a.auction_is_sold='0' AND a.fk_auction_type_id=1 AND pi.is_default = '1' AND a.fk_poster_id = p.poster_id AND a.auction_is_approved = '1' 
+				WHERE a.auction_is_sold IN ('0','3') AND a.fk_auction_type_id=1 AND pi.is_default = '1' AND a.fk_poster_id = p.poster_id AND a.auction_is_approved = '1' 
 				AND a.in_cart = '0' ";
 		}      
 		
