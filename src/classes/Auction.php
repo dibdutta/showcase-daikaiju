@@ -2651,7 +2651,7 @@ class Auction extends DBCommon{
             }
 		}*/
 
-        if(count($dataArr) > 0)	{
+        if(!empty($dataArr))	{
             return $dataArr;
         }else{
             return false;

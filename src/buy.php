@@ -555,7 +555,7 @@ function displayKeySearch()
 	//$watchObj->checkWatchlist($auctionItems);
 	$smarty->assign('total', $total);
 	
-	for($i=0;$i<count($auctionItems);$i++){
+	if(!empty($auctionItems)) for($i=0;$i<count($auctionItems);$i++){
         /*if($list!='weekly'){*/
             if ($auctionItems[$i]['is_cloud']=='1'){
                 if($_SESSION['sessAuctionView']=='list'){

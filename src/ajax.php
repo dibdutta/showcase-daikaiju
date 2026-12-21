@@ -199,7 +199,7 @@ function time_left()
 	    $data = $auctionObj->instantUpdateOfferAuction($ids,$list);
         
     }
-	if(isset($data) && count($data)>0){
+	if(!empty($data) && is_array($data)){
 		for($i=0;$i<count($data);$i++){
 			
 	
@@ -223,6 +223,11 @@ function time_left()
 		$json_arr = json_encode($data);
 		ob_clean();
 		echo $json_arr;
+	}
+	else{
+		// No matching lots (e.g. they just closed and left tbl_auction_live): reply with an empty JSON list
+		ob_clean();
+		echo '[]';
 	}
 		
 }

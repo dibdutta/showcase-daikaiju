@@ -17,7 +17,7 @@ ob_end_flush();
 ////////////   For page content 
 function auction_images_large(){
 	 require_once INCLUDE_PATH . "lib/common.php";
-	 $poster_id = $_REQUEST['id'] ?? null;
+	 $poster_id = (int)($_REQUEST['id'] ?? 0);
 	 $auction_id = $_REQUEST['auction_id'] ?? null;
 	 $objauction= new Auction();
 	 $count = $auction_id ? $objauction->isLiveAuctionItem($auction_id) : 0;
@@ -34,7 +34,7 @@ function auction_images_large(){
 		 //print_r($poster_arr);
 		
 		if(isset($_REQUEST['page_index'])) {
-			$page_index = $_REQUEST['page_index'];
+			$page_index = (int)$_REQUEST['page_index'];
 		}else{
 			$page_index = 0;
 		}
@@ -62,7 +62,7 @@ function auction_images_large(){
 		 //print_r($poster_arr);
 		
 			if(isset($_REQUEST['page_index'])) {
-				$page_index = $_REQUEST['page_index'];
+				$page_index = (int)$_REQUEST['page_index'];
 			}else{
 				$page_index = 0;
 			}
@@ -116,7 +116,7 @@ function auction_images_large(){
 function images_next(){
 	require_once INCLUDE_PATH . "lib/common.php";
 	$poster_id = $_REQUEST['poster_id'];
-	$page_index = $_REQUEST['page_index'];
+	$page_index = (int)$_REQUEST['page_index'];
 	if($page_index == 0){
 		$sql_next = "Select poster_image from tbl_poster_images where fk_poster_id='".$poster_id."' and is_default='1' limit $page_index,1";
 	}else{

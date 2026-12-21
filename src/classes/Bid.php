@@ -867,7 +867,7 @@ function fetchProxyBids(&$dataArr){
 			   		$bidsArr[] = $row;
 		   }
 	    }
-	    return $bidsArr;
+	    return isset($bidsArr) ? $bidsArr : array();
 	}
 //	function fetchBidsDetailsForTooltip(){
 
