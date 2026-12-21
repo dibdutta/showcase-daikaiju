@@ -9474,3 +9474,8 @@ a.kl-tab--all.is-active:link, a.kl-tab--all.is-active:visited { background: #1c1
 .kl-pop:focus-visible { outline: 3px solid rgba(189,26,33,.35); outline-offset: 2px; border-radius: 4px; }
 .kl-pop__list li { display: flex; justify-content: space-between; gap: 16px; margin: 0; padding: 4px 12px; font-size: 13px; color: #fff; white-space: nowrap; }
 .kl-pop__list li span { color: #ccc; }
+
+/* Item page: weekly/monthly lot whose auction ended without a sale */
+.kl-ended { clear: both; margin: 6px 0 10px; padding: 12px 14px; background: #f6f6f6; border-left: 4px solid #7a7a7a; border-radius: 4px; }
+.kl-ended__title { font-size: 16px; font-weight: bold; color: #333; }
+.kl-ended__sub { margin-top: 4px; font-size: 13px; color: #666; }

@@ -10,7 +10,7 @@ $(document).ready(function(){
 	
 	
 	{/literal}
-	{if !$is_sold_view}
+	{if !$is_sold_view && !$is_ended_unsold}
 	    {if $itemType=='Stills'}
 		 {if $liveStilltrack ==1}
 	{literal}
@@ -489,6 +489,17 @@ function add_watchlist(id) {
                                                     <div class="text-timer" id="timer_($auctionDetails[0].auction_id}">{$auctionDetails[0].auction_countdown}</div>
                                                     </div>
                                                 </div>
+                                              {elseif $is_ended_unsold}
+                                                <div class="kl-ended">
+                                                    {if $is_ended_pending}
+                                                    <div class="kl-ended__title">Auction ended</div>
+                                                    <div class="kl-ended__sub">Results are being finalized. Please check back in a few minutes.</div>
+                                                    {else}
+                                                    <div class="kl-ended__title">Auction ended &ndash; not sold</div>
+                                                    <div class="kl-ended__sub">This item received no bids{if $auctionDetails[0].auction_week_title} in the {$auctionDetails[0].auction_week_title|escape:'html'}{/if}.</div>
+                                                    {/if}
+                                                    <div class="kl-ended__sub">Ended {$auctionDetails[0].auction_actual_end_datetime|date_format:"%A, %m/%d/%Y"}</div>
+                                                </div>
                                               {else}
                                                 <div class="" style="width:125px; float:left;">
                                                 <div style="width:170px; float:left;">
@@ -527,7 +538,7 @@ function add_watchlist(id) {
                                                 </td>
                                             </tr>
                                          {/if}
-                                         {if $auctionDetails[0].auction_is_sold!='2' && $smarty.session.sessUserID <> ""}
+                                         {if $auctionDetails[0].auction_is_sold!='2' && $smarty.session.sessUserID <> "" && !$is_ended_unsold}
                                             <div>
                                             <div style="width:170px; float:left;">
                                                 <div class="buy-text boldItalics" style="margin-right:5px;">End Time: </div>
@@ -619,7 +630,8 @@ function add_watchlist(id) {
                                 {/if} 
 								<tr><td colspan="3" class="descrp-area"><div class="poster-area-list">   
 							{if $smarty.session.sessUserID <> "" &&  $auctionDetails[0].fk_auction_type_id <>6 }                	  
-                            {if $auctionDetails[0].watch_indicator ==0 && $auctionDetails[0].auction_is_sold=='0' &&  $auction_key_approved!='0'}									
+                            {if $is_ended_unsold}
+                            {elseif $auctionDetails[0].watch_indicator ==0 && $auctionDetails[0].auction_is_sold=='0' &&  $auction_key_approved!='0'}									
                                 
                                  <input type="button" value="Watch this item" class="track-btn"  onclick="add_watchlist({$auctionDetails[0].auction_id});" id="watch_{$auctionDetails[0].auction_id}" />
                             {elseif $auctionDetails[0].auction_is_sold=='0' && $auctionDetails[0].watch_indicator >0}

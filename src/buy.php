@@ -1168,6 +1168,21 @@ if(isset($_SESSION['sessUserID'])){
 	if($auctionDetails[0]['auction_is_sold']=='1' || $auctionDetails[0]['auction_is_sold']=='2'){
 		$auctionDetails[0]['is_selling']=0;
 	}
+	// A weekly/monthly/stills lot whose auction is over but that never sold (no bids, or the
+	// close is still being processed). Its page must say it ended instead of showing the
+	// upcoming-style "Start Time" and polling timer, which rendered "Starting Bid: $NaN".
+	$_ad = $auctionDetails[0] ?? array();
+	$_secsLeft = isset($_ad['seconds_left']) ? (int)$_ad['seconds_left']
+	           : (!empty($_ad['auction_actual_end_datetime']) ? strtotime($_ad['auction_actual_end_datetime']) - time() : 1);
+	$_isEndedUnsold = !empty($_ad['auction_id'])
+	                  && in_array((int)($_ad['fk_auction_type_id'] ?? 1), array(2, 3, 4, 5), true)
+	                  && (string)($_ad['auction_is_sold'] ?? '') === '0'
+	                  && (int)($_ad['is_selling'] ?? 0) === 0
+	                  && !empty($_ad['auction_actual_end_datetime'])
+	                  && $_secsLeft <= 0;
+	$smarty->assign('is_ended_unsold', $_isEndedUnsold ? 1 : 0);
+	// Bids but not yet marked sold: the cron closes the week within a minute or two.
+	$smarty->assign('is_ended_pending', ($_isEndedUnsold && max((int)($_ad['bid_count'] ?? 0), (int)($_ad['count_bid'] ?? 0)) > 0) ? 1 : 0);
     if ($auctionDetails[0]['is_cloud']==1){
         list($width, $height, $type, $attr) = @getimagesize("/poster_photo/".$auctionDetails[0]['poster_thumb']);
         $smarty->assign('width', $width);
