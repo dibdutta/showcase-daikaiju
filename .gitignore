@@ -21,3 +21,7 @@ infra/.terraform.lock.hcl
 # Local secrets — never commit
 .env
 .env.local
+
+# Production test-auction tools and test-buyer credentials (local only)
+scripts/test-auction/
+kl_test_users.env
