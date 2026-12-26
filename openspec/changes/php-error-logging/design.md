@@ -24,6 +24,42 @@ from the `Dockerfile`, so its `custom.ini` should not set `error_log` at all. Th
 Apache's error log and so to CloudWatch, yet none appeared after the Dec 20 close. Task 1 checks this
 before any change is made.
 
+**Answered (task 1.1, Dec 26, 2026):** a one-off copy of the production web image
+(`showcase-prod-web:554`, image `236a02a`), started outside the load balancer, reported:
+
+| Setting | Apache (web pages) | Command line (cron) |
+|---|---|---|
+| `log_errors` | **0 (off)** | **0 (off)** |
+| `error_log` | empty | empty |
+| `display_errors` | **1 (on)** | 1 (on) |
+| `display_startup_errors` | 1 (on) | - |
+| `error_reporting` | 32767 (E_ALL) | 32767 (E_ALL) |
+| Main `php.ini` loaded | none | none |
+
+- Production's `custom.ini` matches the `Dockerfile` exactly. `src/php.ini` is **not** loaded on
+  production; loading it is a local-only quirk.
+- A test page that set the same error level and display setting as `configures.php` and then called an
+  undefined function returned **HTTP 500 with an empty body**, and **no error was written anywhere**:
+  not to standard error (nothing in this task's log) and not to a file (`/tmp` held no log).
+- **Cause confirmed:** PHP error logging is off on production, so errors are discarded. They are not
+  being written to an uncollected file, as the local container suggested.
+- **Exposure confirmed:** display is on at the server level. Visitors are protected only where a page
+  turns it off, which `configures.php` does. A page that turns it back on, or that fails before
+  `configures.php` runs, can show raw error text to visitors.
+
+These findings support Decisions 1 to 3 unchanged.
+
+**Task 1.2 (Dec 26, 2026), CloudWatch over the last 30 days (the retention period):**
+- No error file exists inside production containers: `error_log` is empty and the probe's `/tmp` held no log.
+- `/ecs/showcase-prod-web` (174 MB): **no PHP error lines at all**, consistent with logging being off.
+- `/ecs/showcase-prod-cron`: two deprecation notices on every run, **43,195 times each**
+  ("Optional parameter `$imageshow` …" and "Optional parameter `$resize_width` …", from
+  `lib/function.php`). They reach the log only because command-line PHP displays errors on standard
+  output. The only fatal error was the Dec 20 read-only health-check script, not site code.
+- Implication: once display is off, these notices stop appearing. Once logging is on, they would be
+  *logged* instead unless the server-level error level excludes deprecations, notices and warnings.
+  That is needed to meet the spec's "not logged in production" requirement (see Decision 5).
+
 ## Goals / Non-Goals
 
 **Goals:**
@@ -53,6 +89,20 @@ before any change is made.
    when `APP_ENV` is `production`. Local development may still display errors.
 4. **No change to the log groups.** The existing `/ecs/showcase-prod-web` and `/ecs/showcase-prod-cron`
    groups and their retention are reused.
+5. **Exclude deprecations, notices and warnings at the server level.** Add
+   `error_reporting = E_ALL & ~E_DEPRECATED & ~E_NOTICE & ~E_WARNING` to the same `custom.ini`
+   (added after task 1.2 found two deprecation notices on every cron run, about 86,000 a month).
+   Pages that load `configures.php` still get its fatal-only level; pages and scripts that set their own
+   level still do so. Fatal errors are logged everywhere. No performance cost: PHP checks the level
+   before building a message.
+
+6. **Lock display off for web pages in Apache.** Add `php_admin_flag display_errors Off` and
+   `php_admin_flag display_startup_errors Off` as an Apache config file in the image. Admin flags
+   cannot be changed by `ini_set()` or `.htaccess`, so a page that turns display on and fails before
+   `configures.php` loads still shows no error text. Local test 3.2 found this case: `cart.php` and
+   `auction_images_large.php` turn display on before loading `configures.php`, and
+   `cron_invoice_expiry.php` turns it on and never loads it, yet can be opened in a browser.
+   Command-line PHP (cron) is not affected. Decision 3 stays as a second safeguard.
 
 ## Risks / Trade-offs
 

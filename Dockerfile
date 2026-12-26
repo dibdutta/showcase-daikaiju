@@ -22,6 +22,12 @@ RUN echo "ServerName localhost" >> /etc/apache2/apache2.conf
 RUN echo '<Directory /var/www/html>\n    AllowOverride All\n</Directory>' > /etc/apache2/conf-available/allowoverride.conf \
     && a2enconf allowoverride
 
+# Web pages can never show PHP error text to visitors: php_admin_flag cannot be overridden by
+# ini_set() or .htaccess. Command-line PHP (cron) is unaffected.
+RUN printf 'php_admin_flag display_errors Off\nphp_admin_flag display_startup_errors Off\n' \
+    > /etc/apache2/conf-available/php-no-display.conf \
+    && a2enconf php-no-display
+
 # Configure PHP for production
 RUN { \
     echo 'session.save_path = "/var/www/html/sessions"'; \
@@ -30,6 +36,11 @@ RUN { \
     echo 'memory_limit = 256M'; \
     echo 'max_execution_time = 120'; \
     echo 'session.upload_progress.enabled = 0'; \
+    echo 'log_errors = On'; \
+    echo 'display_errors = Off'; \
+    echo 'display_startup_errors = Off'; \
+    echo 'error_log = /dev/stderr'; \
+    echo 'error_reporting = E_ALL & ~E_DEPRECATED & ~E_NOTICE & ~E_WARNING'; \
     } > /usr/local/etc/php/conf.d/custom.ini
 
 # Copy application source
