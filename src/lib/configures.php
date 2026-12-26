@@ -1,8 +1,15 @@
 <?php
+// Fatal-only error level. Errors are logged to stderr (CloudWatch) by the image's custom.ini.
+// This runs after any page-level error_reporting()/display_errors lines at the top of a page.
 error_reporting(E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR);
 ini_set('display_errors', '0');
 
 require_once "dbconfig.php";
+// Production never shows error text to visitors, whatever a page set before this file loaded.
+if (APP_ENV === 'production') {
+    ini_set('display_errors', '0');
+    ini_set('display_startup_errors', '0');
+}
 require_once "var.inc.php";
 require_once __DIR__ . "/site_constants.php";
 $connect=mysqli_connect(DB_SERVER, DB_USER, DB_PASSWORD, DB_NAME) or die("Cannot connect DB Server: " . mysqli_connect_error());
