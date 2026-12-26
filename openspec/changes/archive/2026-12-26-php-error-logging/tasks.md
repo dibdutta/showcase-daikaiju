@@ -24,17 +24,22 @@
 
 - [x] 3.1 Trigger a fatal error with a temporary test page (deleted afterwards) and confirm it appears in
       `docker logs php_web` with message, file, line and stack trace
-- [ ] 3.2 With `APP_ENV=production` set locally, confirm the same request returns a 500 whose body has
+- [x] 3.2 With `APP_ENV=production` set locally, confirm the same request returns a 500 whose body has
       no PHP message, file path or stack trace
 - [x] 3.3 Run `cron.php` once in the container and confirm a forced error appears in its output
 - [x] 3.4 Confirm a deprecation notice from legacy code is not logged
 
 ## 4. Production log check (after deploy, not on an auction close day)
 
-- [ ] 4.1 After the deploy, load the home page, an item page and search, and confirm no new errors and no
+- [x] 4.1 After the deploy, load the home page, an item page and search, and confirm no new errors and no
       error text on the pages
-- [ ] 4.2 Request a URL known to fail (for example the image viewer with an empty `page_index` before its
+- [x] 4.2 Request a URL known to fail (for example the image viewer with an empty `page_index` before its
       fix is deployed, or a temporary test page) and confirm the error appears in
       `/ecs/showcase-prod-web` within a minute
-- [ ] 4.3 Check the next few cron runs in `/ecs/showcase-prod-cron` for errors and normal output
-- [ ] 4.4 Note the error volume after one week and decide whether an alarm is worth adding (follow-up)
+- [x] 4.3 Check the next few cron runs in `/ecs/showcase-prod-cron` for errors and normal output
+
+## Follow-up (not part of this change)
+
+- On or after Jan 2, 2027, note the error volume over the first week and decide whether an alarm is
+  worth adding. Known fatal error: `buy.php:665` `trim()` TypeError when `keyword[]` is sent as an
+  array (found during 4.2).
