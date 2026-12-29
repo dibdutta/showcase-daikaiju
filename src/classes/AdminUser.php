@@ -260,6 +260,7 @@ class AdminUser{
 			$_SESSION['adminLoginID']=$row[ADMIN_ID];
 			$_SESSION['adminLastLoginDate']=$row[ADMIN_LAST_LOGIN];
 			$_SESSION['administratorNames']=$row['administrator'];
+			$_SESSION['adminLastActivity']=time();
 			
 			if($row[ADMIN_RESET_PASSWORD] == 1){
 				$_SESSION['redirect_page'] = "admin_account_manager.php?mode=change_password&msg=Please change your password.";
