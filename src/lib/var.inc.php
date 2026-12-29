@@ -1,14 +1,23 @@
 <?php
 
-// Admin inactivity timeout in minutes: ADMIN_SESSION_TIMEOUT_MINUTES, default 60, capped at 720.
-$_admin_timeout_min = filter_var(getenv('ADMIN_SESSION_TIMEOUT_MINUTES'), FILTER_VALIDATE_INT);
-if ($_admin_timeout_min === false || $_admin_timeout_min <= 0) { $_admin_timeout_min = 60; }
-define('ADMIN_SESSION_TIMEOUT', min($_admin_timeout_min, 720) * 60); // seconds
+////////////////  Admin session timeout  /////////////////////////////
+// The timeout is set with the ADMIN_SESSION_TIMEOUT_MINUTES environment variable (infra/ecs.tf).
+define('ADMIN_SESSION_TIMEOUT_ENV', 'ADMIN_SESSION_TIMEOUT_MINUTES');
+define('ADMIN_SESSION_TIMEOUT_DEFAULT_MIN', 60);   // used when the variable is unset or invalid
+define('ADMIN_SESSION_TIMEOUT_MAX_MIN', 720);      // upper limit (12 hours)
+define('SESSION_GC_GRACE_SEC', 300);               // session files outlive the timeout by this much
+define('ADMIN_SESSION_EXPIRED_MSG', 'Your session expired after %d minutes of inactivity. Please log in again.');
+define('ADMIN_SESSION_KEYS', ['adminLoginID', 'adminLastLoginDate', 'administratorNames', 'accessPages',
+	'superAdmin', 'adminLastActivity', 'redirect_page']); // removed when an admin login expires
+
+$_admin_timeout_min = filter_var(getenv(ADMIN_SESSION_TIMEOUT_ENV), FILTER_VALIDATE_INT);
+if ($_admin_timeout_min === false || $_admin_timeout_min <= 0) { $_admin_timeout_min = ADMIN_SESSION_TIMEOUT_DEFAULT_MIN; }
+define('ADMIN_SESSION_TIMEOUT', min($_admin_timeout_min, ADMIN_SESSION_TIMEOUT_MAX_MIN) * 60); // seconds
 unset($_admin_timeout_min);
 
 // Session files must outlive the admin timeout, or PHP's random clean-up deletes them first
 // (PHP's default is 24 minutes). All sessions share one folder, so this applies to every session.
-ini_set('session.gc_maxlifetime', (string)(ADMIN_SESSION_TIMEOUT + 300));
+ini_set('session.gc_maxlifetime', (string)(ADMIN_SESSION_TIMEOUT + SESSION_GC_GRACE_SEC));
 
 session_start();
 
@@ -18,10 +27,10 @@ session_start();
 if (!empty($_SESSION['adminLoginID'])) {
 	$_now = time();
 	if (isset($_SESSION['adminLastActivity']) && ($_now - (int)$_SESSION['adminLastActivity']) > ADMIN_SESSION_TIMEOUT) {
-		foreach (['adminLoginID', 'adminLastLoginDate', 'administratorNames', 'accessPages', 'superAdmin', 'adminLastActivity', 'redirect_page'] as $_k) {
+		foreach (ADMIN_SESSION_KEYS as $_k) {
 			unset($_SESSION[$_k]);
 		}
-		$_SESSION['adminErr'] = "Your session expired after " . (ADMIN_SESSION_TIMEOUT / 60) . " minutes of inactivity. Please log in again.";
+		$_SESSION['adminErr'] = sprintf(ADMIN_SESSION_EXPIRED_MSG, ADMIN_SESSION_TIMEOUT / 60);
 	} else {
 		// Also covers admin sessions that started before this check existed.
 		$_SESSION['adminLastActivity'] = $_now;
