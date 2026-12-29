@@ -88,7 +88,7 @@ The site has multiple listing types controlled by `fk_auction_type_id`:
 | `DB_USER` | `root` | DB user |
 | `DB_PASSWORD` | `root` | DB password |
 | `APP_ENV` | `local` | `local` disables CDN paths and S3 uploads |
-| `ADMIN_SESSION_TIMEOUT_MINUTES` | `60` (default when unset) | Admin inactivity timeout in minutes; invalid values fall back to 60, capped at 720. Read in `src/lib/var.inc.php` |
+| `ADMIN_SESSION_TIMEOUT_MINUTES` | `60` (default when unset) | Admin inactivity timeout in minutes; invalid values fall back to 60, capped at 720. Read in `src/lib/var.inc.php`. Set in `.aws/task-definition.json` (what the deploy registers) and `infra/ecs.tf` |
 | `CDN_STATIC_URL` | `https://d294w6g1afjpvs.cloudfront.net` | CloudFront base URL for all static assets |
 | `S3_STATIC_BUCKET` | _(not set locally)_ | S3 bucket name for static assets + poster images |
 

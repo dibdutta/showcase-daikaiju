@@ -14,6 +14,8 @@
 
 - [x] 2.1 Add `ADMIN_SESSION_TIMEOUT_MINUTES = 60` to the web task definition's environment in `infra/ecs.tf`,
       so the value is visible and can be changed without a code change
+- [x] 2.1a Also add `ADMIN_SESSION_TIMEOUT_MINUTES = 60` to `.aws/task-definition.json`, which the deploy workflow
+      registers and the service runs (found after the first deploy: revision 558 lacked the variable)
 - [x] 2.2 Note the variable in `CLAUDE.md`'s Key Environment Variables table
 
 ## 3. Local test

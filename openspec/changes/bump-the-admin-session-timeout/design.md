@@ -42,6 +42,12 @@ What was observed (Dec 27, 2026, in the code and the local container):
    *Alternative considered:* a `config_table` column with an admin-panel field. Rejected for now because the
    database connection opens after `session_start()`, and the user asked for a simple, configurable change.
    It can be added later without changing the behaviour defined here.
+   **Where it is set (corrected Dec 29, 2026, after the first deploy):** the deploy workflow
+   (`.github/workflows/deploy.yml`) registers the web task definition from **`.aws/task-definition.json`**, not
+   from Terraform, and that revision is the one the service runs. Terraform's own revision (557) had the
+   variable, but the deploy's revision (558) did not, so production fell back to the default. The variable is
+   now set in `.aws/task-definition.json`, which is the value that counts, and kept in `infra/ecs.tf` so the two
+   match.
 3. **Raise `session.gc_maxlifetime` to the timeout plus 5 minutes**, with `ini_set()` before
    `session_start()`. Without this, PHP's clean-up could delete an admin's session at 24 minutes. All sessions
    share one folder and PHP cleans up using one lifetime, so buyer and seller sessions will also survive up to
